@@ -804,7 +804,7 @@ function papelPresion(x, y, w, h, d, m) {
     linea(`M${x + 20} ${fy} H${x + w - 20}`, dim, 1.5, 0.6);
     T(x + w / 2, fy + 28, `E = ${miles(FB)} − ${miles(FT)} = ${miles(FB - FT)} N`, { fs: m ? 17 : 19, w: 700, a: 'middle', c: cP });
     T(x + w / 2, fy + 52, i18n.t('Abajo el líquido empuja más que arriba.'), { fs: m ? 13.5 : 14.5, a: 'middle', c: pi, sys: true });
-    T(x + w / 2, fy + 72, i18n.t(d.hTop >= 0 ? 'Si baja más, las dos crecen igual: E no cambia.' : 'Mientras entra, E crece. Cubierto, ya no.'), { fs: m ? 13.5 : 14.5, w: 700, a: 'middle', c: pi, sys: true });
+    T(x + w / 2, fy + 72, i18n.t(d.hTop >= 0 ? 'Si se sumerge más, las dos crecen igual: E no cambia.' : 'Mientras se sumerge, E crece. Cubierto, ya no.'), { fs: m ? 13.5 : 14.5, w: 700, a: 'middle', c: pi, sys: true });
 }
 
 // ═════════ TIRA INFERIOR: regla de densidades en dos tramos ═════════

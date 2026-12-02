@@ -271,7 +271,7 @@ function calcularEscena() {
         if (!sinF) {
             TQ = { tx: 106, ty: 88, s: 1 };
             ROTULO = { x: 222, y: 30 };
-            MANDOS = { x: 42, y: libre ? 350 : 358, w: 360, cols: 3 };
+            MANDOS = libre ? { x: 42, y: 340, w: 360, cols: 3 } : { x: 22, y: 356, w: 418, cols: 3 };
             PAPEL = { x: 462, y: 30, w: 400, h: 480 };
         } else {
             TQ = { tx: 176, ty: 118, s: 1.3 };
@@ -306,19 +306,30 @@ function colocarMandos() {
     const pest = $('pestanas');
     pest.hidden = !PAPEL;
     if (PAPEL) colocarSobreLienzo(pest, { x: PAPEL.x + 16, y: PAPEL.y + 14, w: PAPEL.w - 32 }, CV_W, CV_H);
-    // Botones de acción: en la fila de contexto (ancho) o bajo el depósito (móvil)
-    const acc = $('acciones'), escena = $('escena'), fila = document.querySelector('.barra-sus');
+    // Botones de acción: en la cabecera, junto a «Fuerzas» (ancho), o bajo el depósito (móvil)
+    const acc = $('acciones'), escena = $('escena'), fila = $('btn-fuerzas');
     if (ACCIONES) {
         if (acc.parentElement !== escena) escena.appendChild(acc);
         acc.classList.add('sobre-lienzo');
         colocarSobreLienzo(acc, ACCIONES, CV_W, CV_H);
     } else {
-        if (acc.parentElement !== fila) fila.appendChild(acc);
+        if (acc.parentElement !== fila.parentElement) fila.parentElement.insertBefore(acc, $('btn-fuerzas'));
         acc.classList.remove('sobre-lienzo');
         acc.style.left = acc.style.top = acc.style.width = '';
     }
 }
-function ajustarEscena(cv) { encajarEscena(cv, CV_W, CV_H, ESC_MOVIL); }
+// Como encajarEscena (módulo común), pero en pantalla ancha solo deja 14 px abajo:
+// el sello «simulaciencia.es» va en vertical en el lateral derecho y no necesita franja.
+function ajustarEscena(cv) {
+    encajarEscena(cv, CV_W, CV_H, ESC_MOVIL);
+    if (ESC_MOVIL) return;
+    const esc = $('escena'), main = esc.parentElement, cs = getComputedStyle(main);
+    const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const top = esc.getBoundingClientRect().top + window.scrollY;
+    const s = Math.max(0.2, Math.min(w / CV_W, (window.innerHeight - top - 14) / CV_H));
+    esc.style.width = Math.floor(CV_W * s) + 'px';
+    esc.style.setProperty('--u', s + 'px');
+}
 function fitCanvas() {
     const cv = document.querySelector('#canvas-container canvas');
     if (!cv) return;
@@ -409,20 +420,20 @@ function mensaje(fz) {
     const res = resultado(c.r, rl), quieto = B.res != null;
     if (!S.fuerzas) {
         if (fz.sub <= 0 && !quieto) return { tag: i18n.t('CAE'), col: THEME.neutro, txt: T_('{nom} cae hacia {el}. ¿Flotará o se hundirá?') };
-        if (res === 'flota') return { tag: i18n.t('FLOTA'), col: THEME.flota, txt: T_('{nom} es menos denso que {el}. Baja hasta apartar <strong>{Vs} L</strong> de {l}: tantos kilos de {l} como kilos tiene él. Ahí se queda quieto.') };
+        if (res === 'flota') return { tag: i18n.t('FLOTA'), col: THEME.flota, txt: T_('{nom} es menos denso que {el}. Se sumerge hasta apartar <strong>{Vs} L</strong> de {l}: tantos kilos de {l} como kilos tiene él. Ahí se queda quieto.') };
         if (res === 'hunde') return { tag: i18n.t('SE HUNDE'), col: THEME.hunde, txt: T_('{nom} es más denso que {el}. Aunque aparte <strong>{Vs} L</strong>, esos litros tienen menos masa que él: se hunde hasta el fondo.') };
-        return { tag: i18n.t('NI FLOTA NI SE HUNDE'), col: THEME.neutro, txt: T_('{nom} es igual de denso que {el}. Se queda quieto donde esté, sin subir ni bajar.') };
+        return { tag: i18n.t('NI FLOTA NI SE HUNDE'), col: THEME.neutro, txt: T_('{nom} es igual de denso que {el}. Se queda quieto donde esté, sin hundirse ni salir a flote.') };
     }
     if (fz.sub <= 0) return { tag: i18n.t('CAE'), col: THEME.neutro, txt: T_('Todavía no toca {el}: solo actúa su peso (<strong>{P} N</strong>). Por eso cae.') };
     if (!quieto) {
-        if (fz.frac >= 0.999 && B.v < -0.2) return { tag: i18n.t('SE HUNDE'), col: THEME.hunde, txt: T_('{nom} baja ya cubierto. Aunque baje más, el empuje no cambia: sigue siendo <strong>{E} N</strong>, el peso de los {Vs} L de {l} que aparta.') };
+        if (fz.frac >= 0.999 && B.v < -0.2) return { tag: i18n.t('SE HUNDE'), col: THEME.hunde, txt: T_('{nom} ya está sumergido del todo. Aunque se hunda más, el empuje no cambia: sigue siendo <strong>{E} N</strong>, el peso de los {Vs} L de {l} que aparta.') };
         return { tag: i18n.t('ENTRANDO'), col: THEME.neutro, txt: T_('Cuanto más se sumerge, más {l} aparta y más empuje hay: ahora <strong>{E} N</strong> frente a un peso de {P} N.') };
     }
     if (res === 'flota') {
         if (S.liq === 'mercurio' && S.modo === 'materiales' && c.r > 2)
             return { tag: i18n.t('FLOTA'), col: THEME.flota, txt: T_('¡{nom} flota en mercurio! Cada litro de mercurio tiene {rl} kg, más que uno de su material ({r} kg). Le basta con apartar <strong>{Vs} L</strong> para flotar.') };
         if (S.modo === 'libre') return { tag: i18n.t('FLOTA'), col: THEME.flota, txt: i18n.t('El bloque flota quieto con {p} bajo {el}. Esa parte aparta <strong>{Vs} L</strong> de {l}, que pesan {E} N: justo lo que pesa el bloque.', Object.assign({ p: i18n.t(parte(fz.frac)) }, v)) };
-        return { tag: i18n.t('FLOTA'), col: THEME.flota, txt: T_('{nom} ha bajado hasta apartar <strong>{Vs} L</strong> de {l}. Esos {Vs} L pesan {E} N, lo mismo que el bloque: por eso se queda quieto.') };
+        return { tag: i18n.t('FLOTA'), col: THEME.flota, txt: T_('{nom} se ha sumergido hasta apartar <strong>{Vs} L</strong> de {l}. Esos {Vs} L pesan {E} N, lo mismo que el bloque: por eso se queda quieto.') };
     }
     if (res === 'hunde') return { tag: i18n.t('EN EL FONDO'), col: THEME.hunde, txt: T_('{nom} aparta {V} L de {l}, que solo pesan <strong>{E} N</strong>. El empuje no basta para sostener sus {P} N: el fondo pone el resto.') };
     return { tag: i18n.t('NI FLOTA NI SE HUNDE'), col: THEME.neutro, txt: T_('Cada litro del bloque tiene la misma masa que un litro de {l}. Aparta su propio peso en {l} y se queda quieto donde esté.') };
@@ -495,14 +506,14 @@ function drawPanelEstado(m, fz) {
 }
 // Fuerza neta: valor y explicación
 function netaTexto(fz) {
-    if (B.estado === 'mano') return { val: '0 N', txt: Math.abs(fz.F) < 0.5 ? i18n.t('P − E = 0 → quieto') : fz.F > 0 ? i18n.t('P + F − E = 0 → si lo sueltas, sube') : i18n.t('E + F − P = 0 → si lo sueltas, baja') };
+    if (B.estado === 'mano') return { val: '0 N', txt: Math.abs(fz.F) < 0.5 ? i18n.t('P − E = 0 → quieto') : fz.F > 0 ? i18n.t('P + F − E = 0 → si lo sueltas, sube') : i18n.t('E + F − P = 0 → si lo sueltas, se hunde') };
     if (B.estado === 'fuera' || B.estado === 'salto') return { val: '0 N', txt: i18n.t('P − N = 0 → quieto en la mesa') };
     if (B.res != null || (Math.abs(B.v) < 0.08 && B.quieto != null)) {
         return { val: '0 N', txt: fz.N > 0 ? i18n.t('P − E − N = 0 → quieto en el fondo') : i18n.t('P − E = 0 → quieto') };
     }
     const n = fz.P - fz.E;
     if (Math.abs(n) < 0.5) return { val: '0 N', txt: i18n.t('P − E = 0 → sigue como iba y el líquido lo frena') };
-    return n > 0 ? { val: `${miles(n)} N ↓`, txt: i18n.t('P − E: hacia abajo → baja') } : { val: `${miles(-n)} N ↑`, txt: i18n.t('E − P: hacia arriba → sube') };
+    return n > 0 ? { val: `${miles(n)} N ↓`, txt: i18n.t(fz.sub > 0 ? 'P − E: hacia abajo → se sumerge más' : 'P: hacia abajo → cae') } : { val: `${miles(-n)} N ↑`, txt: i18n.t('E − P: hacia arriba → sube') };
 }
 
 // ── Escena ───────────────────────────────────────────────────────
@@ -603,6 +614,11 @@ function mostrarAcciones() {
     $('btn-soltar').hidden = arq;
     $('btn-arq-mover').hidden = !arq;
     $('btn-arq-llenar').hidden = !arq;
+    // Con los dos botones de Arquímedes la cabecera necesita más ancho: pasa antes a dos filas
+    if (document.body.classList.contains('acciones-anchas') !== arq) {
+        document.body.classList.toggle('acciones-anchas', arq);
+        if (typeof fitCanvas === 'function' && document.querySelector('#canvas-container canvas')) fitCanvas();
+    }
     if (!arq) return;
     const fuera = B.estado === 'fuera';
     $('btn-arq-mover').querySelector('.txt').textContent = i18n.t(fuera ? '↓ Meterlo en el agua' : '↑ Sacarlo del agua');

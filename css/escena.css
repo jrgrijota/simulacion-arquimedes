@@ -8,12 +8,14 @@
 body.modo-libre .only-materiales { display: none !important; }
 body.modo-materiales .only-libre { display: none !important; }
 
-/* ── Cabecera: el interruptor «Fuerzas» va junto a los botones ── */
-.barra-sup { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr) auto; column-gap: 16px; }
+/* ── Cabecera: modos, «Soltar otra vez» e interruptor «Fuerzas» en la misma fila ──
+   (así la fila de debajo solo lleva la frase o el carrusel y la escena gana alto) */
+.barra-sup { grid-template-columns: max-content auto 1fr auto auto; column-gap: 16px; }
 .barra-sup .marca-sim { grid-column: 1; }
 .barra-sup .modos { grid-column: 2; }
-.barra-sup .interruptor { grid-column: 3; justify-self: end; }
-.barra-sup .botones-sup { grid-column: 4; }
+.barra-sup .acciones { grid-column: 3; justify-self: end; margin-left: 0; }
+.barra-sup .interruptor { grid-column: 4; }
+.barra-sup .botones-sup { grid-column: 5; }
 
 .interruptor {
     display: inline-flex; align-items: center; gap: 12px;
@@ -124,7 +126,7 @@ body.theme-contrast .pestanas .carril-btn[aria-selected="true"] { color: #000; }
     position: relative;
     display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: calc(var(--u) * 6);
     align-items: center; text-align: left;
-    height: calc(var(--u) * 40); padding: 0 calc(var(--u) * 5) 0 calc(var(--u) * 8);
+    height: calc(var(--u) * 46); padding: 0 calc(var(--u) * 6) 0 calc(var(--u) * 9);
     border: 1.5px solid var(--line); border-radius: calc(var(--u) * 12);
     background: var(--panel); color: var(--title);
     box-shadow: 0 calc(var(--u) * 3) 0 var(--boton-sombra, #071a2b);
@@ -169,12 +171,21 @@ body.theme-contrast .pestanas .carril-btn[aria-selected="true"] { color: #000; }
 .album-tabla .mat-celda strong { color: var(--title); font: 600 1rem var(--font-fun); }
 .album-tabla .mat-celda small { color: var(--muted); }
 
-@media (max-width: 980px) {
-    .barra-sup { grid-template-columns: 1fr auto; }
-    .barra-sup .marca-sim { grid-column: 1; grid-row: 1; }
-    .barra-sup .botones-sup { grid-column: 2; grid-row: 1; }
+@media (max-width: 1240px) {
+    .barra-sup { grid-template-columns: auto 1fr auto; row-gap: 10px; }
+    .barra-sup .marca-sim { grid-column: 1 / 3; grid-row: 1; }
+    .barra-sup .botones-sup { grid-column: 3; grid-row: 1; }
     .barra-sup .modos { grid-column: 1; grid-row: 2; }
-    .barra-sup .interruptor { grid-column: 2; grid-row: 2; }
+    .barra-sup .acciones { grid-column: 2; grid-row: 2; }
+    .barra-sup .interruptor { grid-column: 3; grid-row: 2; justify-self: end; }
+}
+@media (max-width: 1560px) {
+    body.acciones-anchas .barra-sup { grid-template-columns: auto 1fr auto; row-gap: 10px; }
+    body.acciones-anchas .barra-sup .marca-sim { grid-column: 1 / 3; grid-row: 1; }
+    body.acciones-anchas .barra-sup .botones-sup { grid-column: 3; grid-row: 1; }
+    body.acciones-anchas .barra-sup .modos { grid-column: 1; grid-row: 2; }
+    body.acciones-anchas .barra-sup .acciones { grid-column: 2; grid-row: 2; }
+    body.acciones-anchas .barra-sup .interruptor { grid-column: 3; grid-row: 2; justify-self: end; }
 }
 @media (max-width: 760px) {
     .interruptor { font-size: 14px; gap: 8px; padding: 0 6px 0 12px; }
@@ -185,4 +196,16 @@ body.theme-contrast .pestanas .carril-btn[aria-selected="true"] { color: #000; }
     .barra-sus .punto-libre { display: none; }
     .album-tabla .mat-fila { grid-template-columns: repeat(2, 1fr); }
     .album-liquidos .sello { width: 32px; height: 32px; }
+}
+
+/* ── Sello «simulaciencia.es» en vertical en el lateral derecho (pantalla ancha) ──
+   Así no ocupa una franja debajo de la escena y la escena puede ser más alta. */
+@media (min-width: 761px) {
+    body .simulation-panel { position: relative; padding: 0 40px 14px 18px; }
+    main.simulation-panel .sc-sello {
+        writing-mode: vertical-rl;
+        top: 50%; bottom: auto; right: 6px; left: auto;
+        transform: translateY(-50%);
+        padding: 10px 4px 8px;
+    }
 }

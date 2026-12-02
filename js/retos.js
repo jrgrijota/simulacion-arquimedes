@@ -15,7 +15,7 @@ const RETOS = [
     { id: 'neutro', txt: 'Consigue un bloque que ni flote ni se hunda' },
     { id: 'hierro', txt: 'Haz flotar un bloque de hierro' },
     { id: 'hielo', txt: 'Encuentra un líquido en el que el hielo se hunda' },
-    { id: 'profundo', txt: 'Mira cómo baja un bloque que se hunde: ¿cambia el empuje?', pista: 'Con las fuerzas a la vista, abre «¿De dónde sale el empuje?» mientras baja.' },
+    { id: 'profundo', txt: 'Sumerge un bloque que se hunde: cuanto más hondo está, ¿cambia el empuje?', pista: 'Con las fuerzas a la vista, abre «¿De dónde sale el empuje?» mientras se hunde.' },
 ];
 const ALBUM = ['gasolina', 'etanol', 'aceite', 'aguadulce', 'aguamar', 'glicerina', 'mercurio'];
 

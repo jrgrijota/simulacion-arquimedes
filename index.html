@@ -43,6 +43,11 @@
             <button type="button" class="carril-btn" data-modo="libre" role="tab" aria-selected="true">Valores libres</button>
             <button type="button" class="carril-btn" data-modo="materiales" role="tab" aria-selected="false">Materiales reales</button>
         </div>
+        <div id="acciones" class="acciones">
+            <button id="btn-soltar" type="button" class="boton-suelto boton-accion" aria-keyshortcuts="S" title="Soltar el bloque otra vez desde arriba (tecla S)"><span aria-hidden="true">↻</span> Soltar otra vez</button>
+            <button id="btn-arq-mover" type="button" class="boton-suelto boton-accion" aria-keyshortcuts="S" hidden><span class="txt">↑ Sacarlo del agua</span></button>
+            <button id="btn-arq-llenar" type="button" class="boton-suelto boton-accion" hidden>↺ Llenar al borde</button>
+        </div>
         <!-- Interruptor «Fuerzas»: apagado, la escena se centra en el dibujo (2.º y 3.º de ESO). Tecla F; ?fuerzas=0 -->
         <button id="btn-fuerzas" type="button" class="interruptor" role="switch" aria-checked="true" aria-keyshortcuts="F" title="Mostrar u ocultar las fuerzas (tecla F)">
             <span class="interruptor-txt">Fuerzas</span><span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span>
@@ -91,8 +96,7 @@
 
     <!-- ── BLOQUE (fila de contexto) ─────────────────────────── -->
     <div class="barra-sus">
-        <span class="barra-sus-label" id="lbl-bloque">Bloque</span>
-        <i class="punto punto-libre only-libre" aria-hidden="true"></i>
+        <span class="sr-only" id="lbl-bloque">Bloque</span>
         <p class="sus-info only-libre"><strong>Elige la masa y el volumen del bloque y la densidad del líquido.</strong> <em>¿Flota porque es ligero… o por otra cosa?</em></p>
         <div class="carrusel only-materiales">
             <button type="button" class="flecha-carrusel izq" aria-label="Ver los materiales anteriores" tabindex="-1">‹</button>
@@ -108,11 +112,6 @@
                 <button type="button" class="carril-btn" data-mat="arquimedes" role="radio" aria-checked="false"><i class="laurel" aria-hidden="true"></i>Arquímedes</button>
             </div>
             <button type="button" class="flecha-carrusel der" aria-label="Ver más materiales" tabindex="-1">›</button>
-        </div>
-        <div id="acciones" class="acciones">
-            <button id="btn-soltar" type="button" class="boton-suelto boton-accion" aria-keyshortcuts="S" title="Soltar el bloque otra vez desde arriba (tecla S)"><span aria-hidden="true">↻</span> Soltar otra vez</button>
-            <button id="btn-arq-mover" type="button" class="boton-suelto boton-accion" aria-keyshortcuts="S" hidden><span class="txt">↑ Sacarlo del agua</span></button>
-            <button id="btn-arq-llenar" type="button" class="boton-suelto boton-accion" hidden>↺ Llenar al borde</button>
         </div>
     </div>
 
@@ -185,7 +184,7 @@
             </div>
         </div>
         <ul class="key-ideas">
-            <li data-i18n="idea-flotar">Si el bloque es <strong>menos denso</strong> que el líquido, baja solo hasta apartar su propio peso de líquido y ahí se queda flotando.</li>
+            <li data-i18n="idea-flotar">Si el bloque es <strong>menos denso</strong> que el líquido, solo se sumerge hasta apartar su propio peso de líquido y ahí se queda flotando.</li>
             <li data-i18n="idea-hundir">Si es <strong>más denso</strong>, ni cubierto entero aparta su peso: se hunde y el fondo pone el resto (la normal, N).</li>
             <li data-i18n="idea-profundidad">El líquido empuja más abajo que arriba. Esa diferencia es el empuje, y <strong>no cambia con la profundidad</strong> cuando el bloque ya está cubierto.</li>
             <li data-i18n="idea-mano"><strong>Coge el bloque</strong> con el ratón, el dedo o las flechas del teclado: mientras lo sujetas, aparece la fuerza de tu mano (F).</li>
