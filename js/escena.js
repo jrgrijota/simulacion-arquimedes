@@ -416,7 +416,7 @@ function mensaje(fz) {
     if (fz.sub <= 0) return { tag: i18n.t('CAE'), col: THEME.neutro, txt: T_('Todavía no toca {el}: solo actúa su peso (<strong>{P} N</strong>). Por eso cae.') };
     if (!quieto) {
         if (fz.frac >= 0.999 && B.v < -0.2) return { tag: i18n.t('SE HUNDE'), col: THEME.hunde, txt: T_('{nom} baja ya cubierto. Aunque baje más, el empuje no cambia: sigue siendo <strong>{E} N</strong>, el peso de los {Vs} L de {l} que aparta.') };
-        return { tag: i18n.t('ENTRANDO'), col: THEME.neutro, txt: T_('Cuanto más entra, más {l} aparta y más empuja: ahora <strong>{E} N</strong> frente a un peso de {P} N.') };
+        return { tag: i18n.t('ENTRANDO'), col: THEME.neutro, txt: T_('Cuanto más se sumerge, más {l} aparta y más empuje hay: ahora <strong>{E} N</strong> frente a un peso de {P} N.') };
     }
     if (res === 'flota') {
         if (S.liq === 'mercurio' && S.modo === 'materiales' && c.r > 2)
