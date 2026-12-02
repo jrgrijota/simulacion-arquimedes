@@ -181,7 +181,9 @@ function nube(cs, fill, sw = 2.4) {
 }
 
 // Texto con la línea base abajo (como en SVG). o = { fs, w, c, a, sys, op, borde, bw }
-function fuenteDe(o) { return `${o.w || 500} ${o.fs || 16}px ${o.sys ? FUENTE_TEXTO : fuenteDib()}`; }
+// El tamaño pasa por letraLegible (escena-comun.js): lo pequeño se agranda para leerse
+// desde el fondo del aula. { fija: true } lo deja tal cual (letra dentro de un dibujo).
+function fuenteDe(o) { const fs = o.fs || 16; return `${o.w || 500} ${o.fija ? fs : letraLegible(fs)}px ${o.sys ? FUENTE_TEXTO : fuenteDib()}`; }
 function T(x, y, s, o = {}) {
     const ctx = cx2(), a0 = ctx.globalAlpha;
     ctx.font = fuenteDe(o);
@@ -196,13 +198,13 @@ function T(x, y, s, o = {}) {
 function anchoT(s, o = {}) { const ctx = cx2(); ctx.font = fuenteDe(o); return ctx.measureText(s).width; }
 // Texto con subíndices: trozos [[texto, sub?], …]
 function Tsub(x, y, trozos, o = {}) {
-    const fsSub = (o.fs || 16) * 0.72;
+    const fsSub = (o.fija ? (o.fs || 16) : letraLegible(o.fs || 16)) * 0.72;   // proporcional a la letra que se ve
     let w = 0;
-    trozos.forEach(([t, sub]) => { w += anchoT(t, sub ? Object.assign({}, o, { fs: fsSub }) : o); });
+    trozos.forEach(([t, sub]) => { w += anchoT(t, sub ? Object.assign({}, o, { fs: fsSub, fija: true }) : o); });
     let xx = o.a === 'end' ? x - w : o.a === 'middle' ? x - w / 2 : x;
     trozos.forEach(([t, sub]) => {
         const oo = Object.assign({}, o, { a: 'start' });
-        if (sub) oo.fs = fsSub;
+        if (sub) { oo.fs = fsSub; oo.fija = true; }
         T(xx, sub ? y + 3 : y, t, oo);
         xx += anchoT(t, oo);
     });
@@ -634,11 +636,11 @@ function derrame(x0, y0, w, x1, yF, a, liq) {
 // Marcas del nivel a la izquierda del depósito (fuera del vidrio)
 function marcas(x0, g, mom, litros) {
     const xm = x0 - 8, sep = Math.max(0, 16 - (g.yA0 - g.yA)), dim = THEME.textDim, txt = THEME.text;
-    forma(`M${xm} ${g.yA0} h-16`, { s: dim, sw: 2, dash: [3, 3] });
-    T(xm - 20, g.yA0 + 5 + sep / 2, i18n.t('sin bloque'), { fs: 12.5, a: 'end', c: dim, sys: true });
+    forma(`M${xm} ${g.yA0} h-10`, { s: dim, sw: 2, dash: [3, 3] });
+    T(xm - 13, g.yA0 + 5 + sep / 2, i18n.t('sin bloque'), { fs: 11, a: 'end', c: dim, sys: true });
     if (g.yA0 - g.yA > 0.6) {
-        linea(`M${xm} ${g.yA} h-16`, txt, 2.2);
-        T(xm - 20, g.yA + 1 - sep / 2, i18n.t('con bloque'), { fs: 12.5, a: 'end', c: txt, sys: true });
+        linea(`M${xm} ${g.yA} h-10`, txt, 2.2);
+        T(xm - 13, g.yA + 1 - sep / 2, i18n.t('con bloque'), { fs: 11, a: 'end', c: txt, sys: true });
     }
     if (mom && g.yA0 - g.yA > 0.6) {
         const ctx = cx2(), a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * mom;
