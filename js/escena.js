@@ -205,7 +205,7 @@ function paso(dt) {
     if (B.estado === 'libre' && fz.frac >= 1 && S.fuerzas && S.pestana === 'presion' && !esArq()) {
         if (B.zAnt != null && B.z < B.zAnt) B.bajado += B.zAnt - B.z;
         B.zAnt = B.z;
-        if (B.bajado >= 2) retosHecho('profundo');
+        if (B.bajado >= 1.2) retosHecho('profundo');
     } else B.zAnt = null;
     // ¿Ya está quieto?
     if (B.estado === 'libre') {

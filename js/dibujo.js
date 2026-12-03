@@ -196,6 +196,11 @@ function fuenteDe(o) { const fs = o.fs || 16; return `${o.w || 500} ${o.fija ? f
 function T(x, y, s, o = {}) {
     const ctx = cx2(), a0 = ctx.globalAlpha;
     ctx.font = fuenteDe(o);
+    if (o.max && ctx.measureText(s).width > o.max) {   // { max: px } encoge la letra para que quepa
+        const fs0 = o.fija ? (o.fs || 16) : letraLegible(o.fs || 16);
+        o = Object.assign({}, o, { fs: fs0 * o.max / ctx.measureText(s).width, fija: true });
+        ctx.font = fuenteDe(o);
+    }
     ctx.textAlign = { start: 'left', middle: 'center', end: 'right' }[o.a || 'start'];
     ctx.textBaseline = 'alphabetic';
     if (o.op != null) ctx.globalAlpha = a0 * o.op;
@@ -830,7 +835,7 @@ function papelPresion(x, y, w, h, d, m) {
         for (let i = 0; i < 14; i++) ola += ' t24 0';
         linea(ola, cP, 2.4);
     });
-    if (fuera) T(x + 20, ys - 8, i18n.t('superficie'), { fs: 13, c: cP, w: 600, sys: true });
+    if (fuera) T(x + 20, ys - 8, i18n.t('superficie'), { fs: 13, c: cP, w: 600, sys: true, max: xl - x - 26 });
     else T(x + w - 22, ys - 8, i18n.t('superficie'), { fs: 13, a: 'end', c: cP, w: 600, sys: true });
     // regla de profundidad a la izquierda
     if (yB > ys) {
@@ -875,8 +880,8 @@ function papelPresion(x, y, w, h, d, m) {
     const fy = y + h - (m ? 104 : 108);
     linea(`M${x + 20} ${fy} H${x + w - 20}`, dim, 1.5, 0.6);
     T(x + w / 2, fy + 28, `E = ${miles(FB)} − ${miles(FT)} = ${miles(FB - FT)} N`, { fs: m ? 17 : 19, w: 700, a: 'middle', c: cP });
-    T(x + w / 2, fy + 52, i18n.t('Abajo el líquido empuja más que arriba.'), { fs: m ? 13.5 : 14.5, a: 'middle', c: pi, sys: true });
-    T(x + w / 2, fy + 72, i18n.t(d.hTop >= 0 ? 'Si se sumerge más, las dos crecen igual: E no cambia.' : 'Mientras se sumerge, E crece. Cubierto, ya no.'), { fs: m ? 13.5 : 14.5, w: 700, a: 'middle', c: pi, sys: true });
+    T(x + w / 2, fy + 52, i18n.t('Abajo el líquido empuja más que arriba.'), { fs: m ? 13.5 : 14.5, a: 'middle', c: pi, sys: true, max: w - 36 });
+    T(x + w / 2, fy + 72, i18n.t(d.hTop >= 0 ? 'Si se sumerge más, las dos crecen igual: E no cambia.' : 'Mientras se sumerge, E crece. Cubierto, ya no.'), { fs: m ? 13.5 : 14.5, w: 700, a: 'middle', c: pi, sys: true, max: w - 36 });
 }
 
 // ═════════ TIRA INFERIOR: regla de densidades en dos tramos ═════════
