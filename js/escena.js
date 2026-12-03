@@ -113,6 +113,10 @@ function fuerzas() {
 function zInicial() { return TH - dimensiones().h - 0.15; }
 const zMax = () => TH - dimensiones().h;
 
+// Reloj de la simulación (ms): avanza con el ritmo y se para con la pausa (los temporizadores de la física no usan millis())
+let TSIM = 0;
+const DT_PASO = 1 / 60;   // un paso del transporte (⏭): un fotograma
+
 // Suelta el cuerpo otra vez desde arriba del líquido
 let temporizadorArq = 0;
 function soltar() {
@@ -120,7 +124,7 @@ function soltar() {
     ONDAS = []; BURBUJAS = [];
     selloInfo = null; momento = null;
     B.v = 0; B.quieto = null; B.res = null; B.bajado = 0; B.zAnt = null;
-    B.tSoltar = millis();
+    B.tSoltar = TSIM;
     if (esArq()) {
         Object.assign(ARQ, { deficit: 0, chorro: 0, charco: 0, gotas: [], rellenando: false, eurekaT0: -1e9, rebosado: 0 });
         B.estado = 'fuera'; B.z = 0;
@@ -134,20 +138,20 @@ function soltar() {
 // Arquímedes: salto del borde de la mesa al agua y vuelta
 function meterArq() {
     if (!esArq() || B.estado !== 'fuera') return;
-    B.salto = { t0: millis(), dur: MOV_REDUCIDO ? 1 : 900, entra: true };
+    B.salto = { t0: TSIM, dur: MOV_REDUCIDO ? 1 : 900, entra: true };
     B.estado = 'salto'; selloInfo = null;
     mostrarAcciones();
 }
 function sacarArq() {
     if (!esArq() || B.estado === 'fuera' || B.estado === 'salto') return;
-    B.salto = { t0: millis(), dur: MOV_REDUCIDO ? 1 : 900, entra: false, z0: B.z };
+    B.salto = { t0: TSIM, dur: MOV_REDUCIDO ? 1 : 900, entra: false, z0: B.z };
     B.estado = 'salto'; selloInfo = null; momento = null;
     mostrarAcciones();
 }
 function llenarArq() { if (esArq() && B.estado === 'fuera' && ARQ.deficit > 0.5) { ARQ.rellenando = true; mostrarAcciones(); } }
 
 function paso(dt) {
-    const t = millis();
+    const t = TSIM;
     // Arquímedes: salto con una parábola
     if (B.estado === 'salto') {
         const s = B.salto, u = Math.min(1, (t - s.t0) / s.dur);
@@ -526,7 +530,7 @@ function drawEscena() {
     // Columna 1: el depósito
     const liq = liqDib();
     const est = {
-        liq, nivel: fz.nivel, nivel0: nivelBase(), t: millis() / 1000, mom,
+        liq, nivel: fz.nivel, nivel0: nivelBase(), t: TSIM / 1000, mom,
         mano: B.estado === 'mano', burbujas: BURBUJAS,
         ondas: ONDAS.map(o => ({ edad: o.edad, cx: g.x + 0.67 * g.s, dx: g.s * PDX, w: g.s + g.s * PDX, oy: g.oy })),
         cuerpo: g.arq ? g : { k: c.k, s: g.s, x: g.x, yb: g.yb, ox: g.ox, oy: g.oy },
@@ -648,7 +652,7 @@ function elegirLiquido(k) {
     mostrarValores();
     if (esArq()) return;
     // el bloque sigue donde está; si estaba quieto, vuelve a moverse con el líquido nuevo
-    if (B.estado !== 'mano') { B.estado = 'libre'; B.quieto = null; B.res = null; B.tSoltar = millis(); }
+    if (B.estado !== 'mano') { B.estado = 'libre'; B.quieto = null; B.res = null; B.tSoltar = TSIM; }
     selloInfo = null; momento = null;
 }
 function cambiarFuerzas(on) {
@@ -659,7 +663,7 @@ function cambiarFuerzas(on) {
 }
 function cambioLibre() {
     mostrarValores();
-    if (B.estado !== 'mano') { B.estado = 'libre'; B.quieto = null; B.res = null; B.tSoltar = millis(); }
+    if (B.estado !== 'mano') { B.estado = 'libre'; B.quieto = null; B.res = null; B.tSoltar = TSIM; }
     if (B.z > zMax() + 0.4) B.z = zMax();
     selloInfo = null; momento = null;
 }
@@ -706,6 +710,8 @@ function setupControles() {
     });
     iniciarCarrusel();
     iniciarPopover('btn-ayuda', 'panel-ayuda');
+    // Pausa, paso a paso (⏭) y cámara lenta: js/escena-comun.js (barra espaciadora y «.»)
+    iniciarTransporte({ hueco: '#transporte', calentar: 300 });
     window.addEventListener('load', fitCanvas);
     if (document.fonts) document.fonts.ready.then(() => { CACHE_CUBOS.clear(); mensajeCache.clave = ''; fitCanvas(); });
     new ResizeObserver(fitCanvas).observe(document.querySelector('.barra-sus'));
@@ -758,7 +764,7 @@ function agarrar() {
 }
 function soltarMano() {
     if (B.estado !== 'mano') return;
-    B.estado = 'libre'; B.v = 0; B.tSoltar = millis(); B.quieto = null; B.res = null;
+    B.estado = 'libre'; B.v = 0; B.tSoltar = TSIM; B.quieto = null; B.res = null;
 }
 function setupAgarre(cv) {
     cv.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t && tocaCuerpo(aLocal(t, cv))) e.preventDefault(); }, { passive: false });
@@ -814,6 +820,18 @@ function colocarAgarre(g) {
     b.style.height = (100 * h * TQ.s / CV_H) + '%';
 }
 
+// ── Enlace para clase (js/escena-comun.js, apartado 11) ──────────
+function parametrosClase(p) {
+    if (S.modo === 'materiales') { p.set('modo', 'materiales'); p.set('material', S.mat); p.set('liquido', S.liq); }
+    else { p.set('masa', String(S.m)); p.set('volumen', String(S.V)); p.set('densidad', String(S.rLibre)); }
+    if (!S.fuerzas) p.set('fuerzas', '0');
+    if (S.pestana === 'presion' && !esArq()) p.set('presion', '1');
+}
+function notaClase(partes) {
+    if (S.modo === 'materiales') partes.push(i18n.t('un bloque de {m} en {l}', { m: i18n.t(MATS[S.mat].n).toLowerCase(), l: nomLiq() }));
+    else partes.push(i18n.t('un bloque de {m} kg y {v} L en un líquido de {d} kg/L', { m: S.m, v: S.V, d: fmt(S.rLibre, 2) }));
+}
+
 // ── Arranque ─────────────────────────────────────────────────────
 const ALIAS_MAT = { plastic: 'plastico', 'plástico': 'plastico', aluminum: 'aluminio', iron: 'hierro', lead: 'plomo', gold: 'oro', cork: 'corcho', wood: 'madera', ice: 'hielo', archimedes: 'arquimedes', 'arquímedes': 'arquimedes' };
 const ALIAS_LIQ = { agua: 'aguadulce', 'agua-dulce': 'aguadulce', 'agua_dulce': 'aguadulce', 'agua-mar': 'aguamar', 'agua_de_mar': 'aguamar', water: 'aguadulce', seawater: 'aguamar', ethanol: 'etanol', alcohol: 'etanol', oil: 'aceite', gasoline: 'gasolina', glycerin: 'glicerina', mercury: 'mercurio' };
@@ -845,7 +863,15 @@ function setup() {
         fuerzas:  (v) => { S.fuerzas = !['0', 'no', 'false'].includes(v); },
         presion:  (v) => { if (['1', 'si', 'sí', 'true'].includes(v)) S.pestana = 'presion'; },
         retos:    (v) => { if (['1', 'si', 'sí', 'true'].includes(v)) abrirRetos(); },
+        ...TIEMPO.ui.urlParam,   // ritmo (1, 0.5, 0.25…) y pausa
     });
+    // Enlace para clase: los mismos nombres que acaba de leer aplicarParametrosUrl
+    iniciarEnlaceClase({ ruta: 'arquimedes', parametros: parametrosClase, nota: notaClase });
+    ayudaTeclado('panel-ayuda', [
+        i18n.t('S: soltar el cuerpo otra vez (con Arquímedes, meterlo en el agua o sacarlo)'),
+        i18n.t('F: mostrar u ocultar las fuerzas'),
+        i18n.t('Flechas arriba y abajo con el cuerpo sujeto: moverlo; Espacio lo suelta'),
+    ]);
     calcularEscena(); resizeCanvas(CV_W, CV_H);
     mostrarValores();
     soltar();
@@ -856,7 +882,11 @@ function draw() {
     vigilarRendimiento();
     actualizarTema(TEMA_PROPIO);
     clear();
-    const dt = Math.min(deltaTime / 1000, 1 / 30);
-    paso(dt);
+    // Pausa, paso a paso y cámara lenta (js/escena-comun.js, apartado 10)
+    const dt = dtDelFotograma(Math.min(deltaTime / 1000, 1 / 30), DT_PASO);
+    TSIM += dt * 1000;
+    if (dt > 0) paso(dt);
+    // ?pausa=1: corre 5 s de simulación (dtDelFotograma no cuenta pausarTras) y se para
+    if (TIEMPO.pausarTras > 0 && (TIEMPO.pausarTras -= dt / DT_PASO) <= 0) { TIEMPO.pausarTras = 0; TIEMPO.ui.pausar(true); }
     drawEscena();
 }
