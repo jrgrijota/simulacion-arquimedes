@@ -204,5 +204,13 @@ window.I18N_GL = {
     "Mientras se sumerge, E crece. Cubierto, ya no.": "Mentres se mergulla, E medra. Cuberto, xa non.",
     "flotan en {l}": "flotan en {l}",
     "se hunden en {l}": "afúndense en {l}",
-    "escala comprimida": "escala comprimida"
+    "escala comprimida": "escala comprimida",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Ligazón para a clase",
+    "Copia un enlace que abre la simulación tal como está ahora": "Copia unha ligazón que abre a simulación tal como está agora",
+    "un bloque de {m} en {l}": "un bloque de {m} en {l}",
+    "un bloque de {m} kg y {v} L en un líquido de {d} kg/L": "un bloque de {m} kg e {v} L nun líquido de {d} kg/L",
+    "S: soltar el cuerpo otra vez (con Arquímedes, meterlo en el agua o sacarlo)": "S: soltar o corpo outra vez (con Arquímedes, metelo na auga ou sacalo)",
+    "F: mostrar u ocultar las fuerzas": "F: mostrar ou agochar as forzas",
+    "Flechas arriba y abajo con el cuerpo sujeto: moverlo; Espacio lo suelta": "Frechas arriba e abaixo co corpo suxeito: movelo; Espazo solta",
 };

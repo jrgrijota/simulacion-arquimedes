@@ -204,5 +204,13 @@ window.I18N_EU = {
     "Mientras se sumerge, E crece. Cubierto, ya no.": "Murgiltzen ari den bitartean, E hazi egiten da. Estalita, ez.",
     "flotan en {l}": "flotatzen dute ({l})",
     "se hunden en {l}": "hondoratzen dira ({l})",
-    "escala comprimida": "eskala estutua"
+    "escala comprimida": "eskala estutua",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Klaserako esteka",
+    "Copia un enlace que abre la simulación tal como está ahora": "Simulazioa orain dagoen bezala irekitzen duen esteka kopiatzen du",
+    "un bloque de {m} en {l}": "{m} blokea hemen: {l}",
+    "un bloque de {m} kg y {v} L en un líquido de {d} kg/L": "{m} kg eta {v} L-ko bloke bat {d} kg/L-ko likido batean",
+    "S: soltar el cuerpo otra vez (con Arquímedes, meterlo en el agua o sacarlo)": "S: gorputza berriro askatu (Arkimedesekin, uretan sartu edo atera)",
+    "F: mostrar u ocultar las fuerzas": "F: indarrak erakutsi edo ezkutatu",
+    "Flechas arriba y abajo con el cuerpo sujeto: moverlo; Espacio lo suelta": "Gora eta behera geziak gorputza heldurik: mugitu; Zuriuneak askatzen du",
 };

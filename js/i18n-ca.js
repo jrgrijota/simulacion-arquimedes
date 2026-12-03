@@ -204,5 +204,13 @@ window.I18N_CA = {
     "Mientras se sumerge, E crece. Cubierto, ya no.": "Mentre se submergeix, E creix. Cobert, ja no.",
     "flotan en {l}": "suren en {l}",
     "se hunden en {l}": "s'enfonsen en {l}",
-    "escala comprimida": "escala comprimida"
+    "escala comprimida": "escala comprimida",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Enllaç per a classe",
+    "Copia un enlace que abre la simulación tal como está ahora": "Copia un enllaç que obre la simulació tal com està ara",
+    "un bloque de {m} en {l}": "un bloc de {m} en {l}",
+    "un bloque de {m} kg y {v} L en un líquido de {d} kg/L": "un bloc de {m} kg i {v} L en un líquid de {d} kg/L",
+    "S: soltar el cuerpo otra vez (con Arquímedes, meterlo en el agua o sacarlo)": "S: tornar a deixar anar el cos (amb Arquimedes, ficar-lo a l’aigua o treure’l)",
+    "F: mostrar u ocultar las fuerzas": "F: mostrar o amagar les forces",
+    "Flechas arriba y abajo con el cuerpo sujeto: moverlo; Espacio lo suelta": "Fletxes amunt i avall amb el cos subjectat: moure’l; Espai el deixa anar",
 };

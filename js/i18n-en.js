@@ -213,5 +213,13 @@ window.I18N_EN = {
     "13,534 kg/L": "13.534 kg/L",
     "0,50": "0.50",
     "13,60 kg/L": "13.60 kg/L",
-    "1,000 kg/L": "1.000 kg/L"
+    "1,000 kg/L": "1.000 kg/L",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Class link",
+    "Copia un enlace que abre la simulación tal como está ahora": "Copies a link that opens the simulation just as it is now",
+    "un bloque de {m} en {l}": "a block of {m} in {l}",
+    "un bloque de {m} kg y {v} L en un líquido de {d} kg/L": "a {m} kg, {v} L block in a liquid of {d} kg/L",
+    "S: soltar el cuerpo otra vez (con Arquímedes, meterlo en el agua o sacarlo)": "S: drop the body again (with Archimedes, put him in the water or take him out)",
+    "F: mostrar u ocultar las fuerzas": "F: show or hide the forces",
+    "Flechas arriba y abajo con el cuerpo sujeto: moverlo; Espacio lo suelta": "Up and down arrows while holding the body: move it; Space lets go",
 };

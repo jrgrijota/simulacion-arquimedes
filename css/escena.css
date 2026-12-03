@@ -210,3 +210,20 @@ body.theme-contrast .pestanas .carril-btn[aria-selected="true"] { color: #000; }
         padding: 10px 4px 8px;
     }
 }
+
+/* Transporte común (❚❚ ⏭ y ritmo) y enlace al final de la fila de contexto */
+.barra-sus .transporte { margin-left: auto; }
+.barra-sus .only-libre + #transporte + #btn-enlace { margin-left: 0; }
+/* Pestañas del papel: texto blanco sobre el azul de los temas claros */
+body.theme-light .pestanas .carril-btn[aria-selected="true"],
+body.theme-marca .pestanas .carril-btn[aria-selected="true"] { color: #ffffff; }
+/* Sin sitio para el texto (sobre todo con el carrusel de materiales): solo el icono, con su nombre para lectores de pantalla */
+@media (max-width: 1500px) {
+    .barra-sus #btn-enlace { width: 40px; min-width: 40px; padding: 0; justify-content: center; }
+    .barra-sus #btn-enlace .solo-ancho { display: none; }
+    .barra-sus #btn-enlace .sr-only.solo-movil { display: inline; }
+}
+@media (max-width: 760px) {
+    .barra-sus .transporte { margin-left: 0; }
+    .barra-sus #btn-enlace { width: 40px; min-width: 40px; padding: 0; }
+}
