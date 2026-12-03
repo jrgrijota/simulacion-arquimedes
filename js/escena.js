@@ -114,7 +114,9 @@ function zInicial() { return TH - dimensiones().h - 0.15; }
 const zMax = () => TH - dimensiones().h;
 
 // Suelta el cuerpo otra vez desde arriba del líquido
+let temporizadorArq = 0;
 function soltar() {
+    clearTimeout(temporizadorArq);
     ONDAS = []; BURBUJAS = [];
     selloInfo = null; momento = null;
     B.v = 0; B.quieto = null; B.res = null; B.bajado = 0; B.zAnt = null;
@@ -122,7 +124,7 @@ function soltar() {
     if (esArq()) {
         Object.assign(ARQ, { deficit: 0, chorro: 0, charco: 0, gotas: [], rellenando: false, eurekaT0: -1e9, rebosado: 0 });
         B.estado = 'fuera'; B.z = 0;
-        setTimeout(() => { if (esArq() && B.estado === 'fuera') meterArq(); }, MOV_REDUCIDO ? 0 : 450);
+        temporizadorArq = setTimeout(() => { if (esArq() && B.estado === 'fuera') meterArq(); }, MOV_REDUCIDO ? 0 : 450);
     } else {
         B.estado = 'libre'; B.z = zInicial();
     }
@@ -822,6 +824,8 @@ function setup() {
     cv.elt.setAttribute('role', 'img');
     cv.elt.setAttribute('aria-label', i18n.t('Simulación del principio de Arquímedes: un bloque cae en un depósito con líquido; las fuerzas se dibujan a escala junto al líquido que aparta y la regla compara su densidad con la del líquido. Los mensajes de la simulación se leen en voz alta.'));
     frameRate(60);
+    // Pestaña oculta: se para el bucle (al volver, el dt está acotado en draw)
+    document.addEventListener('visibilitychange', () => { if (document.hidden) noLoop(); else loop(); });
     if (document.fonts) document.fonts.load('600 12px Fredoka');
     iniciarSelectorTema();
     setupControles();

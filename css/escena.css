@@ -188,6 +188,7 @@ body.theme-contrast .pestanas .carril-btn[aria-selected="true"] { color: #000; }
     body.acciones-anchas .barra-sup .interruptor { grid-column: 3; grid-row: 2; justify-self: end; }
 }
 @media (max-width: 760px) {
+    .barra-sup { column-gap: 8px; }  /* modos + «Fuerzas» + botones caben en 390 px sin desbordar */
     .interruptor { font-size: 14px; gap: 8px; padding: 0 6px 0 12px; }
     .interruptor-pista { width: 38px; }
     .interruptor-bola { left: 17px; }

@@ -157,9 +157,18 @@ function pintar(p, f, bb) {
         }
     } else { ctx.fillStyle = f; ctx.fill(p); }
 }
+// Path2D memorizados: el mismo trazado SVG se analiza una sola vez (tope para no crecer sin fin
+// mientras el nivel cambia y los trazados salen distintos en cada fotograma)
+const PATHS = new Map();
+const CAUSTICAS = new Map();
+function path2d(d) {
+    let p = PATHS.get(d);
+    if (!p) { if (PATHS.size > 1500) PATHS.clear(); p = new Path2D(d); PATHS.set(d, p); }
+    return p;
+}
 // Forma: d (trazado SVG) con o = { f, fo, s, sw, so, op, bb, lj, lc, dash }
 function forma(d, o) {
-    const ctx = cx2(), p = typeof d === 'string' ? new Path2D(d) : d;
+    const ctx = cx2(), p = typeof d === 'string' ? path2d(d) : d;
     const a0 = ctx.globalAlpha, op = o.op == null ? 1 : o.op;
     if (o.f) { ctx.globalAlpha = a0 * op * (o.fo == null ? 1 : o.fo); pintar(p, o.f, o.bb); }
     if (o.s) {
@@ -173,7 +182,7 @@ function forma(d, o) {
     ctx.globalAlpha = a0;
 }
 const linea = (d, col, sw, op, lc) => forma(d, { s: col, sw, op, lc });
-function recortar(d, fn) { const ctx = cx2(); ctx.save(); ctx.clip(new Path2D(d)); fn(); ctx.restore(); }
+function recortar(d, fn) { const ctx = cx2(); ctx.save(); ctx.clip(path2d(d)); fn(); ctx.restore(); }
 // Círculo de contorno «solo por fuera»: primero el contorno grueso, luego el relleno (nubes de pelo y barba)
 function nube(cs, fill, sw = 2.4) {
     cs.forEach(([cx, cy, r]) => forma(E(cx, cy, r, r), { f: fill, s: tinta(), sw: sw * 2 }));
@@ -230,6 +239,26 @@ function caras(x, yb, s) {
         top: `M${x} ${y} L${x + dx} ${y + dy} L${x + s + dx} ${y + dy} L${x + s} ${y} Z`,
         side: `M${x + s} ${y} L${x + s + dx} ${y + dy} L${x + s + dx} ${yb + dy} L${x + s} ${yb} Z`,
     };
+}
+// Capa estática del depósito: se pinta una vez en un lienzo auxiliar y se copia con un drawImage.
+// clave = capa, tema, resolución, posición y tamaño; r = [x, y, w, h] del rectángulo que ocupa.
+const CACHE_CAPAS = new Map();
+function capaEstatica(nombre, r, fn) {
+    const ctx = cx2(), t = ctx.getTransform();
+    const pd = pixelDensity() * Math.max(1, Math.hypot(t.a, t.b) / pixelDensity());
+    const [rx, ry, rw, rh] = r.map(v => Math.round(v));
+    const clave = [nombre, THEME.foco, MOV_REDUCIDO ? 1 : 0, pd.toFixed(2), rx, ry, rw, rh].join('|');
+    let c = CACHE_CAPAS.get(clave);
+    if (!c) {
+        c = document.createElement('canvas');
+        c.width = Math.ceil(rw * pd); c.height = Math.ceil(rh * pd);
+        const g = c.getContext('2d'); g.scale(pd, pd); g.translate(-rx, -ry);
+        const antes = CTX_FUERA; CTX_FUERA = g;
+        try { fn(); } finally { CTX_FUERA = antes; }
+        if (CACHE_CAPAS.size > 12) CACHE_CAPAS.delete(CACHE_CAPAS.keys().next().value);
+        CACHE_CAPAS.set(clave, c);
+    }
+    ctx.drawImage(c, rx, ry, rw, rh);
 }
 // Los cubos se pintan una vez en un lienzo auxiliar y luego se copian
 // (el corcho lleva cientos de poros): clave = material, lado, resolución y tinta.
@@ -356,7 +385,27 @@ function cajaLiquido(liq, x, yb, s, hh) {
 
 // ═════════ ARQUÍMEDES (huevo de pascua) ═════════
 // Coordenadas locales 100 × 172: barbilla en y = 66, pies en y = 172.
+// El dibujo no cambia: se pinta una vez en un lienzo auxiliar (clave: escala, resolución y tinta) y se copia.
+const CACHE_ARQ = new Map();
 function arquimedes(x, y, sc) {
+    if (CTX_FUERA) return arquimedesDirecto(x, y, sc);
+    const ctx = drawingContext, t = ctx.getTransform();
+    const pd = pixelDensity() * Math.max(1, Math.hypot(t.a, t.b) / pixelDensity());
+    const pad = 12, W = (100 + 2 * pad) * sc, H = (172 + 2 * pad) * sc;
+    const clave = sc.toFixed(3) + '|' + pd.toFixed(2) + '|' + tinta();
+    let c = CACHE_ARQ.get(clave);
+    if (!c) {
+        c = document.createElement('canvas');
+        c.width = Math.ceil(W * pd); c.height = Math.ceil(H * pd);
+        const g = c.getContext('2d'); g.scale(pd, pd);
+        CTX_FUERA = g;
+        try { arquimedesDirecto(pad * sc, pad * sc, sc); } finally { CTX_FUERA = null; }
+        if (CACHE_ARQ.size > 8) CACHE_ARQ.clear();
+        CACHE_ARQ.set(clave, c);
+    }
+    ctx.drawImage(c, x - pad * sc, y - pad * sc, W, H);
+}
+function arquimedesDirecto(x, y, sc) {
     const ctx = cx2(), ink = tinta(), piel = 'g:piel';
     ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
     const pielF = (d, bb, sw = 2.4) => forma(d, { f: piel, bb, s: ink, sw });
@@ -470,15 +519,21 @@ function deposito(x0, y0, est) {
     const liq = est.liq, A = liqAspecto(liq), ink = CF.ink;
     const { w, h, DX, DY, x1, yF } = geomDeposito(x0, y0);
     const yA = yF - est.nivel * ESC, yA0 = yF - est.nivel0 * ESC;
-    focoD(x0 + w / 2 + DX / 2, y0 + h * 0.5, w * 0.78, h * 0.7);
-    // peana metálica y sombra
-    sombraE(x0 + w / 2 + DX / 2, yF + 14, w + DX * 1.6);
-    forma(P([x1 + 4, yF + 2], [x1 + DX + 4, yF + DY + 2], [x1 + DX + 4, yF + DY + 11], [x1 + 4, yF + 11]), { f: '#2a3e50', s: ink, sw: 2.5, lj: 'round' });
-    forma(R(x0 - 4, yF + 1, w + 8, 11, 3), { f: 'g:cuerpoBal', bb: [x0 - 4, yF + 1, w + 8, 11], s: ink, sw: 2.5 });
-    forma(R(x0, yF + 3, w, 2.5, 1.2), { f: '#9fb9cc', op: 0.55 });
-    // interior en seco
-    forma(R(x0 + DX, y0 + DY, w, h), { f: 'g:cubFondo', bb: [x0 + DX, y0 + DY, w, h] });
-    forma(P([x0, y0], [x0 + DX, y0 + DY], [x0 + DX, yF + DY], [x0, yF]), { f: '#173d5e', op: 0.55 });
+    // Todo lo de atrás que no cambia (foco, peana, interior en seco) va en una capa en caché
+    const fcx = x0 + w / 2 + DX / 2, fcy = y0 + h * 0.5, frx = w * 0.78, fry = h * 0.7;
+    const bx0 = Math.min(x0 - 10, fcx - frx), by0 = Math.min(y0 + DY - 10, fcy - fry);
+    const bx1 = Math.max(x1 + DX + 14, fcx + frx), by1 = Math.max(yF + 30, fcy + fry);
+    capaEstatica('dep-atras', [bx0, by0, bx1 - bx0, by1 - by0], () => {
+        focoD(x0 + w / 2 + DX / 2, y0 + h * 0.5, w * 0.78, h * 0.7);
+        // peana metálica y sombra
+        sombraE(x0 + w / 2 + DX / 2, yF + 14, w + DX * 1.6);
+        forma(P([x1 + 4, yF + 2], [x1 + DX + 4, yF + DY + 2], [x1 + DX + 4, yF + DY + 11], [x1 + 4, yF + 11]), { f: '#2a3e50', s: ink, sw: 2.5, lj: 'round' });
+        forma(R(x0 - 4, yF + 1, w + 8, 11, 3), { f: 'g:cuerpoBal', bb: [x0 - 4, yF + 1, w + 8, 11], s: ink, sw: 2.5 });
+        forma(R(x0, yF + 3, w, 2.5, 1.2), { f: '#9fb9cc', op: 0.55 });
+        // interior en seco
+        forma(R(x0 + DX, y0 + DY, w, h), { f: 'g:cubFondo', bb: [x0 + DX, y0 + DY, w, h] });
+        forma(P([x0, y0], [x0 + DX, y0 + DY], [x0 + DX, yF + DY], [x0, yF]), { f: '#173d5e', op: 0.55 });
+    });
     // líquido por detrás: pared del fondo, lado izquierdo y suelo
     forma(R(x0 + DX, yA + DY, w, yF - yA), { f: `g:${liq}-fondo`, bb: [x0 + DX, yA + DY, w, yF - yA] });
     forma(P([x0, yA], [x0 + DX, yA + DY], [x0 + DX, yF + DY], [x0, yF]), { f: `g:${liq}-lado`, bb: [x0, yA + DY, DX, yF - yA - DY], op: 0.8 });
@@ -486,12 +541,26 @@ function deposito(x0, y0, est) {
     if (!A.opaco) {
         const suelo = P([x0, yF], [x0 + DX, yF + DY], [x1 + DX, yF + DY], [x1, yF]);
         forma(suelo, { f: A.suelo, op: 0.85 });
-        recortar(suelo, () => {
-            semilla = 7;
+        // Cáusticas: los trazados (memorizados) son fijos; solo se desplazan en horizontal con el tiempo
+        const clave = `${x0}|${w}|${DX}|${DY}|${yF}`;
+        let cau = CAUSTICAS.get(clave);
+        if (!cau) {
+            semilla = 7; cau = [];
             for (let i = 0; i < 26; i++) {
-                const cx = x0 + rnd() * (w + DX) + Math.sin(t * 0.7 + i) * 3, cy = yF + DY * rnd(), r = 6 + rnd() * 10;
-                forma(`M${cx - r} ${cy} q${r * 0.5} ${-r * 0.35} ${r} 0 t${r} 0`, { s: A.cau, sw: 1 + rnd() * 1.2, op: 0.3 + rnd() * 0.35 });
+                const cx = x0 + rnd() * (w + DX), cy = yF + DY * rnd(), r = 6 + rnd() * 10;
+                cau.push({ p: new Path2D(`M${cx - r} ${cy} q${r * 0.5} ${-r * 0.35} ${r} 0 t${r} 0`), sw: 1 + rnd() * 1.2, op: 0.3 + rnd() * 0.35 });
             }
+            if (CAUSTICAS.size > 6) CAUSTICAS.clear();
+            CAUSTICAS.set(clave, cau);
+        }
+        recortar(suelo, () => {
+            const ctx = cx2(), a0 = ctx.globalAlpha;
+            ctx.strokeStyle = A.cau; ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+            cau.forEach((c, i) => {
+                ctx.globalAlpha = a0 * c.op; ctx.lineWidth = c.sw;
+                ctx.translate(Math.sin(t * 0.7 + i) * 3, 0); ctx.stroke(c.p); ctx.translate(-Math.sin(t * 0.7 + i) * 3, 0);
+            });
+            ctx.globalAlpha = a0;
         });
     }
     // superficie (vista un poco desde arriba)
@@ -580,21 +649,24 @@ function deposito(x0, y0, est) {
     forma(`M${x0 + 3} ${yA - 3} Q${x0 + 8} ${yA} ${x0 + 18} ${yA} H${x1 - 18} Q${x1 - 8} ${yA} ${x1 - 3} ${yA - 3}`, { s: A.opaco ? '#ffffff' : '#e6f7ff', sw: 2.4 });
     linea(`M${x1} ${yA - 2} L${x1 + DX} ${yA + DY - 2}`, '#e6f7ff', 1.8, 0.8);
     encima.forEach(f => f());
-    // vidrio con grosor: aristas de delante
-    vid(`M${x1} ${y0} L${x1 + DX} ${y0 + DY}`, 2.5);
-    vid(`M${x1 + DX} ${yF + DY} L${x1} ${yF}`, 2.5);
-    forma(R(x0, y0, w, h, 6), { s: ink, sw: 6 });
-    forma(R(x0 + 2.5, y0 + 2.5, w - 5, h - 5, 4), { s: '#9fdde6', sw: 3.5, op: 0.75 });
-    forma(R(x0 + 5, y0 + 5, w - 10, h - 10, 3), { s: '#ffffff', sw: 1, op: 0.35 });
-    forma(R(x0 - 1, y0 - 3, w + 2, 6, 3), { f: '#d4f6f8', s: ink, sw: 2.5 });
-    // escala grabada en el vidrio (sin números)
-    for (let i = 1; i < TH; i++) { const yy = yF - i * ESC; linea(`M${x1 - 6} ${yy} h-${i % 2 ? 7 : 13}`, '#d8efff', 1.6, 0.55); }
-    recortar(R(x0, y0, w, h, 6), () => {
-        forma(`M${x0 + w * 0.04} ${y0} L${x0 + w * 0.22} ${y0} L${x0 - w * 0.1} ${yF} L${x0 - w * 0.28} ${yF} Z`, { f: '#fff', op: 0.09 });
-        forma(`M${x0 + w * 0.27} ${y0} L${x0 + w * 0.3} ${y0} L${x0 - w * 0.02} ${yF} L${x0 - w * 0.05} ${yF} Z`, { f: '#fff', op: 0.18 });
-        forma(`M${x1 - w * 0.12} ${y0} L${x1 - w * 0.07} ${y0} L${x1 - w * 0.27} ${yF} L${x1 - w * 0.32} ${yF} Z`, { f: '#fff', op: 0.06 });
+    // El vidrio de delante tampoco cambia: otra capa en caché
+    capaEstatica('dep-vidrio', [x0 - 12, y0 + DY - 12, w + DX + 28, h - DY + 24], () => {
+        // vidrio con grosor: aristas de delante
+        vid(`M${x1} ${y0} L${x1 + DX} ${y0 + DY}`, 2.5);
+        vid(`M${x1 + DX} ${yF + DY} L${x1} ${yF}`, 2.5);
+        forma(R(x0, y0, w, h, 6), { s: ink, sw: 6 });
+        forma(R(x0 + 2.5, y0 + 2.5, w - 5, h - 5, 4), { s: '#9fdde6', sw: 3.5, op: 0.75 });
+        forma(R(x0 + 5, y0 + 5, w - 10, h - 10, 3), { s: '#ffffff', sw: 1, op: 0.35 });
+        forma(R(x0 - 1, y0 - 3, w + 2, 6, 3), { f: '#d4f6f8', s: ink, sw: 2.5 });
+        // escala grabada en el vidrio (sin números)
+        for (let i = 1; i < TH; i++) { const yy = yF - i * ESC; linea(`M${x1 - 6} ${yy} h-${i % 2 ? 7 : 13}`, '#d8efff', 1.6, 0.55); }
+        recortar(R(x0, y0, w, h, 6), () => {
+            forma(`M${x0 + w * 0.04} ${y0} L${x0 + w * 0.22} ${y0} L${x0 - w * 0.1} ${yF} L${x0 - w * 0.28} ${yF} Z`, { f: '#fff', op: 0.09 });
+            forma(`M${x0 + w * 0.27} ${y0} L${x0 + w * 0.3} ${y0} L${x0 - w * 0.02} ${yF} L${x0 - w * 0.05} ${yF} Z`, { f: '#fff', op: 0.18 });
+            forma(`M${x1 - w * 0.12} ${y0} L${x1 - w * 0.07} ${y0} L${x1 - w * 0.27} ${yF} L${x1 - w * 0.32} ${yF} Z`, { f: '#fff', op: 0.06 });
+        });
+        forma(R(x0 + 9, y0 + 14, 5, h * 0.4, 2.5), { f: '#fff', op: 0.45 });
     });
-    forma(R(x0 + 9, y0 + 14, 5, h * 0.4, 2.5), { f: '#fff', op: 0.45 });
     // ── Arquímedes: rebosa por el borde y forma un charco en la mesa ──
     if (est.arq) derrame(x0, y0, w, x1, yF, est.arq, est.liq);
     if (c && c.arq && !c.dentro) arquimedes(c.ax, c.ay, c.sc);   // fuera, junto al depósito
