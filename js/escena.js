@@ -775,14 +775,14 @@ function setupAgarre(cv) {
         if (!agarrar()) return;
         AG.activo = true; AG.dy = geoCuerpo().yb - p.y; AG.y0 = p.y; AG.movido = 0; AG.id = e.pointerId;
         cv.setPointerCapture(e.pointerId);
-        cv.style.cursor = 'grabbing';
+        cv.style.cursor = 'pointer';
     });
     cv.addEventListener('pointermove', (e) => {
         const p = aLocal(e, cv);
         if (AG.activo) {
             AG.movido = Math.max(AG.movido, Math.abs(p.y - AG.y0));
             B.z = zDesdeY(p.y + AG.dy);
-        } else cv.style.cursor = tocaCuerpo(p) ? 'grab' : '';
+        } else cv.style.cursor = tocaCuerpo(p) ? 'pointer' : '';
     });
     const fin = () => {
         if (!AG.activo) return;
