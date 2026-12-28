@@ -1,6 +1,11 @@
 // Traducciones al inglés (británico) de la interfaz: «texto en español» → «texto en inglés».
 // Las usa js/i18n.js cuando la página se abre con ?lang=en.
 window.I18N_EN = {
+  // Pestañas del móvil girado
+  "Densidades": "Densities",
+  "Experimento": "Experiment",
+  "Explicación": "Explanation",
+  "Qué se ve": "What you see",
     "Principio de Arquímedes — Simulación Interactiva": "Archimedes’ Principle — Interactive Simulation",
     "Principio de Arquímedes": "Archimedes’ Principle",
     "Valores libres": "Free values",

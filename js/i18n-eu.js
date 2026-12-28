@@ -1,6 +1,11 @@
 // Interfazearen euskarazko itzulpenak: «texto en español» → «euskarazko testua».
 // js/i18n.js-k erabiltzen ditu orria ?lang=eu-rekin irekitzen denean.
 window.I18N_EU = {
+  // Pestañas del móvil girado
+  "Densidades": "Dentsitateak",
+  "Experimento": "Esperimentua",
+  "Explicación": "Azalpena",
+  "Qué se ve": "Zer ikusten da",
     "Principio de Arquímedes — Simulación Interactiva": "Arkimedesen printzipioa — Simulazio interaktiboa",
     "Principio de Arquímedes": "Arkimedesen printzipioa",
     "Valores libres": "Balio libreak",

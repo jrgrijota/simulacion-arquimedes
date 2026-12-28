@@ -1,6 +1,11 @@
 // Traducció de la interfície al valencià, norma de l’AVL (s’usa amb ?lang=va). Vegeu js/i18n.js.
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
+  // Pestañas del móvil girado
+  "Densidades": "Densitats",
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
   "Principio de Arquímedes — Simulación Interactiva": "Principi d'Arquimedes — Simulació interactiva",
   "Principio de Arquímedes": "Principi d'Arquimedes",
   "Valores libres": "Valors lliures",
@@ -66,7 +71,7 @@ window.I18N_VA = {
   "Aceite": "Oli",
   "↑ Sacarlo del agua": "↑ Treu-lo de l'aigua",
   "↓ Meterlo en el agua": "↓ Fica'l a l'aigua",
-  "↺ Llenar al borde": "↺ Omple fins a la vora",
+  "↺ Llenar al borde": "↺ Ompli fins a la vora",
   "Soltar el bloque otra vez desde arriba (tecla S)": "Deixa anar el bloc una altra vegada des de dalt (tecla S)",
   "Sujetar el cuerpo: flechas arriba y abajo para moverlo, Espacio para soltarlo": "Subjecta el cos: fletxes amunt i avall per moure'l, Espai per deixar-lo anar",
   "Simulación del principio de Arquímedes: un bloque cae en un depósito con líquido; las fuerzas se dibujan a escala junto al líquido que aparta y la regla compara su densidad con la del líquido. Los mensajes de la simulación se leen en voz alta.": "Simulació del principi d'Arquimedes: un bloc cau en un dipòsit amb líquid; les forces es dibuixen a escala al costat del líquid que desplaça i el regle compara la seua densitat amb la del líquid. Els missatges de la simulació es llegixen en veu alta.",
