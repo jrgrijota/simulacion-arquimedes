@@ -1,6 +1,11 @@
 // Traduccions al català de la interfície: «texto en español» → «text en català».
 // Les fa servir js/i18n.js quan la pàgina s'obre amb ?lang=ca.
 window.I18N_CA = {
+  // Pestañas del móvil girado
+  "Densidades": "Densitats",
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
     "Principio de Arquímedes — Simulación Interactiva": "Principi d'Arquimedes — Simulació interactiva",
     "Principio de Arquímedes": "Principi d'Arquimedes",
     "Valores libres": "Valors lliures",

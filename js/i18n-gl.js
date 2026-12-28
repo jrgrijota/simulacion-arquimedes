@@ -1,6 +1,11 @@
 // Traducións ao galego da interface: «texto en español» → «texto en galego».
 // Úsaas js/i18n.js cando a páxina se abre con ?lang=gl.
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Densidades": "Densidades",
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Qué se ve": "Que se ve",
     "Principio de Arquímedes — Simulación Interactiva": "Principio de Arquímedes — Simulación interactiva",
     "Principio de Arquímedes": "Principio de Arquímedes",
     "Valores libres": "Valores libres",
