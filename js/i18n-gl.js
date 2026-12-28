@@ -173,7 +173,7 @@ window.I18N_GL = {
     "E + F − P = 0 → si lo sueltas, se hunde": "E + F − P = 0 → se o soltas, afúndese",
     "P − N = 0 → quieto en la mesa": "P − N = 0 → quieto na mesa",
     "P − E − N = 0 → quieto en el fondo": "P − E − N = 0 → quieto no fondo",
-    "P − E = 0 → sigue como iba y el líquido lo frena": "P − E = 0 → segue como ía e o líquido frénao",
+    "P − E = 0 → sigue como iba y el líquido lo frena": "P − E = 0 → segue como ía e o líquido fréao",
     "P − E: hacia abajo → se sumerge más": "P − E: cara abaixo → mergúllase máis",
     "P: hacia abajo → cae": "P: cara abaixo → cae",
     "E − P: hacia arriba → sube": "E − P: cara arriba → sobe",
